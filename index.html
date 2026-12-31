@@ -2,177 +2,195 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>码到成功 · 新年彩蛋</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>新年快乐，码到成功</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body {
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: radial-gradient(circle at 50% 18%, #1b2a5b 0%, #0b1026 55%, #05070f 100%);
-    color: #fff; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; position: relative;
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    overflow: hidden;
+    /* 关键1：禁用双击缩放，直接干掉 300ms 延迟 */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
   }
-  #stage { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-  .wrap { position: relative; z-index: 10; max-width: 560px; width: 100%; }
-  h1 {
-    font-size: clamp(26px, 7vw, 44px); letter-spacing: 3px; font-weight: 800;
-    background: linear-gradient(90deg, #ffd66b, #ff7a7a, #ffd66b);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin-bottom: 14px;
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
   }
-  .sub { color: #b9c4e8; font-size: clamp(13px, 3.6vw, 16px); line-height: 1.9; margin-bottom: 26px; }
-  .sub b { color: #ffd66b; }
-  .dots { display: flex; gap: 9px; justify-content: center; margin-bottom: 24px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin-bottom: 8px; font-weight: 600; }
+  .sub { font-size: 13px; color: #8b949e; margin-bottom: 30px; line-height: 1.6; }
+
+  .progress { display: flex; gap: 6px; margin-bottom: 40px; }
   .dot {
-    width: 34px; height: 34px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 700; color: #6f7ca8;
-    border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04);
-    transition: all .18s ease;
+    width: 22px; height: 22px; border-radius: 5px;
+    background: #21262d; border: 1px solid #30363d;
+    transition: all .15s;
   }
-  .dot.on {
-    color: #06102a; background: linear-gradient(135deg, #ffd66b, #ffab4d);
-    border-color: transparent; transform: translateY(-3px) scale(1.06);
-    box-shadow: 0 6px 18px rgba(255,180,80,.35);
+  .dot.on { background: #f85149; border-color: #f85149; transform: scale(1.15); }
+  .dot.err { animation: shake .3s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}
   }
-  .dot.err { animation: shake .3s; border-color: #ff6b6b; color: #ff9a9a; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
-  .hint { color: #7d89b5; font-size: 13px; margin-bottom: 20px; }
-  .pad { display: none; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+
+  /* 虚拟按键区 */
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
   .pad button {
-    width: 62px; height: 52px; font-size: 22px; font-weight: 800; color: #dfe6ff;
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
-    border-radius: 12px; cursor: pointer; transition: transform .1s, background .15s;
+    height: 56px; border: none; border-radius: 12px;
+    background: #1f6feb; color: #fff; font-size: 20px;
+    /* 关键2：按钮也声明 manipulation，双保险 */
+    touch-action: manipulation;
+    cursor: pointer;
+    transition: transform .08s, background .15s;
   }
-  .pad button:active { transform: scale(.92); background: rgba(255,214,107,.25); }
-  body.touch .pad { display: flex; }
-  #egg {
-    position: fixed; inset: 0; z-index: 50; display: none;
-    flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(5,7,15,.7); backdrop-filter: blur(6px);
+  .pad button:active { transform: scale(.92); background: #388bfd; }
+  .pad .empty { visibility: hidden; }
+  .pad .ab { background: #238636; }
+  .pad .ab:active { background: #2ea043; }
+
+  .hint { margin-top: 26px; font-size: 12px; color: #8b949e; }
+
+  /* 彩蛋浮层 */
+  .egg {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(13,17,23,.92); z-index: 99;
+    animation: fade .4s;
   }
-  #egg.show { display: flex; animation: fade .5s ease; }
+  .egg.show { display: flex; }
   @keyframes fade { from{opacity:0} to{opacity:1} }
-  #egg .big {
-    font-size: clamp(28px, 9vw, 64px); font-weight: 900; letter-spacing: 2px; padding: 0 16px;
-    background: linear-gradient(90deg, #ffe08a, #ff8a8a, #a0e9ff, #ffe08a);
-    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: flow 3s linear infinite, pop .6s cubic-bezier(.2,1.6,.4,1);
+  .egg .box { text-align: center; padding: 20px; }
+  .egg .big { font-size: 40px; margin-bottom: 16px; }
+  .egg h2 { font-size: 26px; margin-bottom: 10px; color: #f0f6fc; }
+  .egg p { font-size: 14px; color: #8b949e; line-height: 1.8; }
+
+  .confetti {
+    position: fixed; width: 10px; height: 14px;
+    top: -20px; z-index: 100; pointer-events: none;
+    animation: fall linear forwards;
   }
-  @keyframes flow { to { background-position: 300% 0; } }
-  @keyframes pop { from { transform: scale(.4); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-  #egg .tip { margin-top: 18px; color: #cdd7f5; font-size: 15px; }
-  #egg .close {
-    margin-top: 28px; padding: 11px 28px; border-radius: 999px; font-size: 14px;
-    color: #06102a; background: #ffd66b; border: 0; font-weight: 700; cursor: pointer;
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
   }
-  .foot { position: fixed; bottom: 14px; left: 0; right: 0; color: #55618c; font-size: 12px; z-index: 10; }
 </style>
 </head>
 <body>
-<canvas id="stage"></canvas>
-
 <div class="wrap">
-  <h1>魂斗罗秘籍 · 新年彩蛋</h1>
-  <p class="sub">依次输入 <b>↑ ↑ ↓ ↓ ← → ← → B A</b><br>手机用户点下方按钮，电脑用户直接按键盘</p>
-  <div class="dots" id="dots"></div>
-  <p class="hint" id="hint">当前进度：0 / 10</p>
-  <div class="pad" id="pad"></div>
+  <h1>🎮 输入秘籍</h1>
+  <p class="sub">↑ ↑ ↓ ↓ ← → ← → B A<br>按对一步亮一格，按错从头来</p>
+  <div class="progress" id="progress"></div>
+
+  <div class="pad">
+    <button class="empty"></button>
+    <button data-key="ArrowUp">↑</button>
+    <button class="empty"></button>
+    <button data-key="ArrowLeft">←</button>
+    <button data-key="ArrowDown">↓</button>
+    <button data-key="ArrowRight">→</button>
+    <button class="empty"></button>
+    <button class="ab" data-key="b">B</button>
+    <button class="ab" data-key="a">A</button>
+  </div>
+  <p class="hint" id="hint">电脑端可直接用键盘</p>
 </div>
 
-<div id="egg">
-  <div class="big">新年快乐，码到成功！</div>
-  <div class="tip">2027，愿你一次编译通过，需求永不改版</div>
-  <button class="close" id="close">收下祝福</button>
+<div class="egg" id="egg">
+  <div class="box">
+    <div class="big">🎉</div>
+    <h2>新年快乐，码到成功！</h2>
+    <p>愿新的一年，bug 少一点，快乐多一点。<br>—— 来自一个藏了很久的彩蛋</p>
+  </div>
 </div>
-
-<div class="foot">保存为 .html 文件后用浏览器打开即可运行</div>
 
 <script>
 (function () {
-  var keys = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-  var labels = ['↑','↑','↓','↓','←','→','←','→','B','A'];
-  var index = 0;
-  var dotsEl = document.getElementById('dots');
-  var hint = document.getElementById('hint');
-  var pad = document.getElementById('pad');
-  var egg = document.getElementById('egg');
+  const KEYS = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown',
+                'ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let index = 0;
 
-  var dots = labels.map(function (t) {
-    var d = document.createElement('div');
-    d.className = 'dot'; d.textContent = t;
-    dotsEl.appendChild(d); return d;
+  const progress = document.getElementById('progress');
+  const egg = document.getElementById('egg');
+
+  // 生成进度格
+  KEYS.forEach(() => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    progress.appendChild(d);
   });
+  const dots = progress.children;
 
-  labels.forEach(function (t) {
-    var b = document.createElement('button');
-    b.textContent = t;
-    b.addEventListener('click', function () { handle(t.toLowerCase()); });
-    pad.appendChild(b);
-  });
-
-  function render() { hint.textContent = '当前进度：' + index + ' / ' + keys.length; }
-  function resetDots() { dots.forEach(function (d) { d.classList.remove('on'); }); }
+  function reset() {
+    index = 0;
+    [...dots].forEach(d => d.classList.remove('on'));
+  }
 
   function handle(key) {
-    if (key === keys[index]) {
+    key = key.toLowerCase();
+    if (key === KEYS[index].toLowerCase()) {
       dots[index].classList.add('on');
       index++;
-      render();
-      if (index === keys.length) { boom(); index = 0; setTimeout(resetDots, 700); }
+      if (index === KEYS.length) {
+        setTimeout(showEgg, 200);
+        reset();
+      }
     } else {
-      var w = dots[index];
-      if (w) { w.classList.add('err'); setTimeout(function () { w.classList.remove('err'); }, 320); }
-      index = 0; resetDots(); render();
+      // 按错：抖动提示后重置
+      dots[index] && dots[index].classList.add('err');
+      const cur = dots[index];
+      setTimeout(() => { cur && cur.classList.remove('err'); reset(); }, 300);
     }
   }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    handle(e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key);
+  // 电脑端键盘
+  document.addEventListener('keydown', e => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+    handle(e.key);
   });
 
-  var cv = document.getElementById('stage'), ctx = cv.getContext('2d'), ps = [], raf = null;
-  function size() {
-    cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  }
-  size(); addEventListener('resize', size);
+  // 关键3：虚拟按钮同时绑 touchend + click，并防重复触发
+  let lastTouch = 0;
+  document.querySelectorAll('.pad button[data-key]').forEach(btn => {
+    const key = btn.dataset.key;
 
-  var colors = ['#ffd66b','#ff7a7a','#7ad0ff','#9dff8a','#ff9edb','#ffffff'];
-  function boom() {
+    // touchend 无 300ms 延迟，手指一抬立刻响应
+    btn.addEventListener('touchend', function (e) {
+      e.preventDefault();          // 阻止后续合成 click，避免双触发
+      lastTouch = Date.now();
+      handle(key);
+    }, { passive: false });
+
+    // 兜底：不支持 touch 的设备（PC 浏览器）走 click
+    btn.addEventListener('click', function () {
+      if (Date.now() - lastTouch < 500) return;  // 刚 touch 过就跳过
+      handle(key);
+    });
+  });
+
+  function showEgg() {
     egg.classList.add('show');
-    var W = innerWidth, H = innerHeight, n = 0;
-    for (var s = 0; s < 9; s++) {
-      var ox = W * (0.1 + Math.random() * 0.8), oy = H * (0.12 + Math.random() * 0.5);
-      for (var i = 0; i < 46; i++) {
-        var a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
-        ps.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2,
-          r: 2 + Math.random() * 4, c: colors[n++ % colors.length],
-          life: 70 + Math.random() * 60, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3 });
-      }
+    const colors = ['#f85149','#3fb950','#58a6ff','#d29922','#bc8cff'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
     }
-    if (!raf) tick();
-  }
-  function tick() {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (var i = ps.length - 1; i >= 0; i--) {
-      var p = ps[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.99; p.rot += p.vr; p.life--;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 60));
-      ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r * 1.6, p.r * 2, p.r * 3.2);
-      ctx.restore();
-      if (p.life <= 0 || p.y > innerHeight + 40) ps.splice(i, 1);
-    }
-    if (ps.length) raf = requestAnimationFrame(tick);
-    else { raf = null; ctx.clearRect(0, 0, innerWidth, innerHeight); }
   }
 
-  document.getElementById('close').addEventListener('click', function () { egg.classList.remove('show'); });
-  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
+  egg.addEventListener('click', () => egg.classList.remove('show'));
 })();
 </script>
 </body>
